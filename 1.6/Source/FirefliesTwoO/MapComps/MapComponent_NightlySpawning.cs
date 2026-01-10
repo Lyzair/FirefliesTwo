@@ -53,8 +53,9 @@ namespace FirefliesTwoO
             base.MapComponentTick();
             
             if (_particleSystem is null) return;
-            bool isActive = StateHandler.IsActive(map);
             
+            float currentSunGlow = GenCelestial.CurCelestialSunGlow(map);
+            bool isActive = StateHandler.IsActive(map, currentSunGlow);
             switch (isActive)
             {
                 case true when !ParticlesSpawned:
@@ -78,9 +79,10 @@ namespace FirefliesTwoO
             UpdateParticleSystemParameters();
         }
         
-        public override void MapComponentUpdate()
+        public override void MapComponentDraw()
         {
-            if (!map.IsPlayerHome || _particleSystem is null) return;
+            if (WorldComponent_GravshipController.CutsceneInProgress) return;
+            if (_particleSystem is null) return;
             UpdateSimulationSpeed();
 
             if (DrawMeshNow)
@@ -103,6 +105,7 @@ namespace FirefliesTwoO
         private void InitializeMapSystems()
         {
             if (_particleSystem is not null) return;
+            
             if (_ext != null)
             {
                 _mapID = map.GetHashCode();
@@ -118,28 +121,6 @@ namespace FirefliesTwoO
             }
             else
             {
-                /*List<string> allowedBiomes = [];
-                List<string> disallowedBiomes = [];
-                
-                foreach (BiomeDef biomeDef in DefDatabase<BiomeDef>.AllDefsListForReading)
-                {
-                    if (biomeDef.HasModExtension<NightlySpawningExtension>())
-                        allowedBiomes.Add(biomeDef.defName);
-                    else
-                        disallowedBiomes.Add(biomeDef.defName);
-                }
-                
-                string supportedBiomes = "FF_SupportedBiomes".Translate();
-                string unsupportedBiomes = "FF_UnsupportedBiomes".Translate();
-                
-                if (allowedBiomes.Count > 0)
-                    FFLog.Message($"{supportedBiomes}: {string.Join(", ", allowedBiomes)}");
-                else
-                    FFLog.Message("No biomes support firefly spawning.");
-                
-                if (disallowedBiomes.Count > 0)
-                    FFLog.Message($"{unsupportedBiomes}: {string.Join(", ", disallowedBiomes)}");*/
-                
                 bool mapIsValid = map.Biome.HasModExtension<NightlySpawningExtension>();
                 FFLog.Message($"[MapComponent_NightlySpawning] Current map biome: " +
                               $"{map.Biome.defName}, Valid for spawning: {mapIsValid}");

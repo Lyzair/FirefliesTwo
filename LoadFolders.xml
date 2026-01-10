@@ -15,6 +15,7 @@
     <v1.6>
         <li>/</li>
         <li>1.6</li>
+        <li IfModActive="ludeon.rimworld.odyssey">Odyssey/1.6</li>
         <li IfModActive="scurvyez.alienbiomes">AlienBiomes/1.6</li>
         <li IfModActive="sarg.alphabiomes">AlphaBiomes/1.6</li>
         <li IfModActive="biomesteam.oasis">BiomesOasis/1.6</li>
@@ -23,5 +24,6 @@
         <li IfModActive="regrowth.botr.core">RegrowthCore/1.6</li>
         <li IfModActive="regrowth.botr.aspenforest">RegrowthAspen/1.6</li>
         <li IfModActive="regrowth.botr.boilingforest">RegrowthBoiling/1.6</li>
+        <li IfModActive="heis.edo.themed.expansion">EdoThemedExpansion/1.6</li>
     </v1.6>
 </loadFolders>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+    <Operation Class="PatchOperationSequence">
+        <operations>
+            <li Class="PatchOperationAddModExtension">
+                <xpath>Defs/BiomeDef[defName="Glowforest"]</xpath>
+                <value>
+                    <li Class="FirefliesTwoO.NightlySpawningExtension">
+                        <biomeEmissionRate>1.2</biomeEmissionRate>
+                        <biomeAllowedTempRange>-100~100</biomeAllowedTempRange>
+                        <biomeAllowInWinter>false</biomeAllowInWinter>
+                    </li>
+                </value>
+            </li>
+            <li Class="PatchOperationAddModExtension">
+                <xpath>Defs/BiomeDef[defName="Grasslands"]</xpath>
+                <value>
+                    <li Class="FirefliesTwoO.NightlySpawningExtension">
+                        <biomeEmissionRate>0.8</biomeEmissionRate>
+                        <biomeAllowedTempRange>-100~100</biomeAllowedTempRange>
+                        <biomeAllowInWinter>false</biomeAllowInWinter>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+
+</Patch>

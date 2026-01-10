@@ -18,4 +18,7 @@
     <FF_HorizontalOffset>Horizontal Offset</FF_HorizontalOffset>
     <FF_VerticalOffset>Vertical Offset</FF_VerticalOffset>
 
+    <!-- Comps -->
+    <FF_ContainedFirefly>Contained firefly: </FF_ContainedFirefly>
+
 </LanguageData>

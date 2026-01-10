@@ -8,8 +8,7 @@ namespace FirefliesTwoO
         public float OffsetX = 0f;
         public float OffsetZ = 0f;
         
-        private CompProperties_AdjustableDrawPos Props 
-            => (CompProperties_AdjustableDrawPos)props;
+        private CompProperties_AdjustableDrawPos Props => (CompProperties_AdjustableDrawPos)props;
         
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {

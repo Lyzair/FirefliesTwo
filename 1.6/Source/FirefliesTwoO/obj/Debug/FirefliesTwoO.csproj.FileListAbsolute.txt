@@ -2,3 +2,7 @@ S:\Games\Steam\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Assemblies\Firefl
 S:\Games\Steam\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.csproj.AssemblyReference.cache
 S:\Games\Steam\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.csproj.CoreCompileInputs.cache
 S:\Games\Steam\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.dll
+D:\SteamLibrary\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Assemblies\FirefliesTwoO.dll
+D:\SteamLibrary\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.csproj.AssemblyReference.cache
+D:\SteamLibrary\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.csproj.CoreCompileInputs.cache
+D:\SteamLibrary\steamapps\common\RimWorld\Mods\FirefliesTwo\1.6\Source\FirefliesTwoO\obj\Debug\FirefliesTwoO.dll

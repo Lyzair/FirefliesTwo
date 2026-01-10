@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+    <Operation Class="PatchOperationSequence">
+        <operations>
+            <li Class="PatchOperationAddModExtension">
+                <xpath>Defs/BiomeDef[defName="HSBambooForest"]</xpath>
+                <value>
+                    <li Class="FirefliesTwoO.NightlySpawningExtension">
+                        <biomeEmissionRate>0.7</biomeEmissionRate>
+                        <biomeAllowedTempRange>-100~100</biomeAllowedTempRange>
+                        <biomeAllowInWinter>false</biomeAllowInWinter>
+                    </li>
+                </value>
+            </li>
+        </operations>
+    </Operation>
+
+</Patch>

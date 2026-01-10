@@ -129,7 +129,7 @@ namespace FirefliesTwoO
         public override string CompInspectStringExtra()
         {
             string colorName = ColorManager.GetColorName(_fireflyColor);
-            string colorString = $"Contained firefly: {colorName}";
+            string colorString = $"{"FF_ContainedFirefly".Translate()}" + $"{colorName}";
             return base.CompInspectStringExtra() + colorString;
         }
         

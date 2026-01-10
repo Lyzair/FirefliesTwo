@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -24,11 +26,19 @@ namespace FirefliesTwoO
         /// <returns>
         /// A boolean indicating whether the system is active for the provided map.
         /// </returns>
-        public static bool IsActive(Map map)
+        public static bool IsActive(Map map, float currentSunGlow)
         {
             if (map == null || _ext == null) return false;
-            _curSeason = GenLocalDate.Season(map);
             
+            if (map.Biome.workerClass == typeof(BiomeWorker_Space)
+                || map.Biome == BiomeDefOf.Space) return false;
+            if (!WorldRendererUtility.DrawingMap || Find.CurrentMap != map) return false;
+            if (WorldComponent_GravshipController.CutsceneInProgress) return false;
+            if (map.TileInfo.WaterCovered) return false;
+            if (map.Biome.inVacuum) return false;
+            if (map.IsPocketMap && !map.pocketTileInfo.OnSurface) return false;
+            
+            _curSeason = GenLocalDate.Season(map);
             if (!_ext.biomeAllowInWinter 
                 && (_curSeason is Season.Winter or Season.PermanentWinter)) 
                 return false;
@@ -37,9 +47,14 @@ namespace FirefliesTwoO
                 || map.mapTemperature?.OutdoorTemp < _ext.biomeAllowedTempRange.min) 
                 return false;
             
-            float currentSunGlow = GenCelestial.CurCelestialSunGlow(map);
-            if (currentSunGlow > FFDefOf.FF_Config.sunGlowThreshold) 
+            if (currentSunGlow > FFDefOf.FF_Config.sunGlowThreshold)
+            {
+                if (ModLister.OdysseyInstalled && map.Biome == BiomeDefOf.Glowforest)
+                {
+                    return true;
+                }
                 return false;
+            }
             
             return map.weatherManager?.curWeather == WeatherDefOf.Clear;
         }

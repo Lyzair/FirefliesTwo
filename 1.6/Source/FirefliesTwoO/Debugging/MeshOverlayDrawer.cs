@@ -13,7 +13,7 @@ namespace FirefliesTwoO
         [TweakValue("FF2.0 : Graphics", 0f, 100f)]
         public static bool DrawValidChaseCells;
         
-        private static BoolGrid fieldGrid;
+        private static BoolGrid _fieldGrid;
         private static readonly int MainTex = Shader.PropertyToID("_MainTex");
         
         public static void DrawMeshArea(List<IntVec3> cells, Color highlightColor)
@@ -51,13 +51,13 @@ namespace FirefliesTwoO
 
         private static void InitializeFieldGrid(Map map)
         {
-            if (fieldGrid == null)
+            if (_fieldGrid == null)
             {
-                fieldGrid = new BoolGrid(map);
+                _fieldGrid = new BoolGrid(map);
             }
             else
             {
-                fieldGrid.ClearAndResizeTo(map);
+                _fieldGrid.ClearAndResizeTo(map);
             }
         }
 
@@ -72,7 +72,7 @@ namespace FirefliesTwoO
             foreach (IntVec3 cell in cells.Where(
                          cell => cell.InBounds(map)))
             {
-                fieldGrid[cell.x, cell.z] = true;
+                _fieldGrid[cell.x, cell.z] = true;
             }
         }
 
@@ -88,10 +88,10 @@ namespace FirefliesTwoO
                     continue;
                 
                 bool[] edgesNeeded = new bool[4];
-                edgesNeeded[0] = cell.z < mapSizeZ - 1 && !fieldGrid[cell.x, cell.z + 1]; // North
-                edgesNeeded[1] = cell.x < mapSizeX - 1 && !fieldGrid[cell.x + 1, cell.z]; // East
-                edgesNeeded[2] = cell.z > 0 && !fieldGrid[cell.x, cell.z - 1]; // South
-                edgesNeeded[3] = cell.x > 0 && !fieldGrid[cell.x - 1, cell.z]; // West
+                edgesNeeded[0] = cell.z < mapSizeZ - 1 && !_fieldGrid[cell.x, cell.z + 1]; // North
+                edgesNeeded[1] = cell.x < mapSizeX - 1 && !_fieldGrid[cell.x + 1, cell.z]; // East
+                edgesNeeded[2] = cell.z > 0 && !_fieldGrid[cell.x, cell.z - 1]; // South
+                edgesNeeded[3] = cell.x > 0 && !_fieldGrid[cell.x - 1, cell.z]; // West
                 
                 for (int direction = 0; direction < 4; direction++)
                 {

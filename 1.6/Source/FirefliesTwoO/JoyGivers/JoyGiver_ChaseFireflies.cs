@@ -38,6 +38,8 @@ namespace FirefliesTwoO
             {
                 return null;
             }
+            if (!pawn.CanReach(result, PathEndMode.OnCell, Danger.None)
+                || pawn.Map.reservationManager.IsReserved(result)) return null;
             
             return JobMaker.MakeJob(def.jobDef, result);
         }
