@@ -35,7 +35,7 @@ This mod is about fireflies only. I might make a separate mod for more general a
 + Fireflies spawn if...
     - the weather is clear
     - the outdoor temperature is within some range, -100/+100 Celsius by default
-    - the current season is not winter or permanent winter
+    - the current season is not winter or permanent winter, and winter spawning for a respective biome is false
     - ambient light from sun is less than 30% (so from around dusk til dawn)
     - additional log message pops if you chose a biome not supported
 + Jobs
