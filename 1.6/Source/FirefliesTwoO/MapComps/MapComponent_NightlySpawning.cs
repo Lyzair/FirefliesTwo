@@ -30,16 +30,14 @@ namespace FirefliesTwoO
         private static bool DrawMeshNow => MeshOverlayDrawer.DrawFireflySpawnMesh;
         private static bool DrawChaseCellsNow => MeshOverlayDrawer.DrawValidChaseCells;
         
-        public MapComponent_NightlySpawning(Map map) : base(map)
-        {
-            LongEventHandler.ExecuteWhenFinished(InitializeMapSystems);
-        }
+        public MapComponent_NightlySpawning(Map map) : base(map) { }
         
         public override void FinalizeInit()
         {
-            if (!map.Biome.HasModExtension<NightlySpawningExtension>()) 
-                return;
-            _ext = map.Biome.GetModExtension<NightlySpawningExtension>();
+            base.FinalizeInit();
+            if (!TryInitBiomeExtension()) return;
+
+            LongEventHandler.ExecuteWhenFinished(InitializeMapSystems);
         }
         
         public override void MapRemoved()
@@ -106,25 +104,46 @@ namespace FirefliesTwoO
         {
             if (_particleSystem is not null) return;
             
-            if (_ext != null)
-            {
-                _mapID = map.GetHashCode();
-                _spawnAreaMesh = new Mesh();
-                _cellValidator = new MapCellValidator(map);
-                _meshManager = new MeshManager(map, _cellValidator.IsCellValidForParticleEmissionMesh);
-                _particleSystem = Builder.CreateFireflyParticleSystem(_mapID);
-                _particleSystem.transform.position = Vector3.zero;
-                
-                ColorManager.GetBaseColorGradient(_particleSystem);
-                ColorManager.SetParticleAlpha(_particleSystem, ParticleAlpha);
-                StateHandler.RestoreParticleSystemState(_particleSystem, _isSystemActive, _simulationSpeed);
-            }
-            else
-            {
-                bool mapIsValid = map.Biome.HasModExtension<NightlySpawningExtension>();
-                FFLog.Message($"[MapComponent_NightlySpawning] Current map biome: " +
-                              $"{map.Biome.defName}, Valid for spawning: {mapIsValid}");
-            }
+            if (_ext == null && !TryInitBiomeExtension())
+                return;
+            
+            _mapID = map.GetHashCode();
+            _spawnAreaMesh = new Mesh();
+            _cellValidator = new MapCellValidator(map);
+            _meshManager = new MeshManager(map, _cellValidator.IsCellValidForParticleEmissionMesh);
+            _particleSystem = Builder.CreateFireflyParticleSystem(_mapID);
+            _particleSystem.transform.position = Vector3.zero;
+            
+            ColorManager.GetBaseColorGradient(_particleSystem);
+            ColorManager.SetParticleAlpha(_particleSystem, ParticleAlpha);
+            StateHandler.RestoreParticleSystemState(_particleSystem, _isSystemActive, _simulationSpeed);
+        }
+        
+        private bool CanAccessBiome()
+        {
+            if (map == null) return false;
+            if (Find.World == null) return false;
+
+            int tile = map.Tile;
+            if (tile < 0) return false;
+
+            int tilesCount = Find.WorldGrid?.TilesCount ?? 0;
+            return tile < tilesCount;
+        }
+        
+        private bool TryInitBiomeExtension()
+        {
+            if (!CanAccessBiome())
+                return false;
+
+            var biome = map.Biome;
+            if (biome == null) return false;
+
+            if (!biome.HasModExtension<NightlySpawningExtension>())
+                return false;
+
+            _ext = biome.GetModExtension<NightlySpawningExtension>();
+            return _ext != null;
         }
         
         private void ActivateParticleSystem()

@@ -21,7 +21,7 @@ namespace FirefliesTwoO
             ConfigureVelocityOverLifetimeModule(particleSys);
             ConfigureSizeOverLifetimeModule(particleSys, FFDefOf.FF_Config.particleSizeFactor);
             ConfigureColorOverLifetimeModule(particleSys);
-            Material material = new(GetParticleShader());
+            Material material = new(TryGetParticleShader());
             //ConfigureTrailModule(particleSys, material);
             ConfigureRenderer(particleSys, material, Textures.Firefly);
             
@@ -137,7 +137,7 @@ namespace FirefliesTwoO
             pSR.trailMaterial.SetColor(Shader.PropertyToID("_Color"), ColorManager.PurpleEmission);
         }
         
-        private static Shader GetParticleShader()
+        private static Shader TryGetParticleShader()
         {
             Shader shader = ShaderDatabase.TransparentPostLight;
             
