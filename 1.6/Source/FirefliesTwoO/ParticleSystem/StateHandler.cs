@@ -32,7 +32,7 @@ namespace FirefliesTwoO
             
             if (map.Biome.workerClass == typeof(BiomeWorker_Space)
                 || map.Biome == BiomeDefOf.Space) return false;
-            if (!WorldRendererUtility.DrawingMap || Find.CurrentMap != map) return false;
+            if (!WorldRendererUtility.DrawingMap) return false;
             if (WorldComponent_GravshipController.CutsceneInProgress) return false;
             if (map.TileInfo.WaterCovered) return false;
             if (map.Biome.inVacuum) return false;
