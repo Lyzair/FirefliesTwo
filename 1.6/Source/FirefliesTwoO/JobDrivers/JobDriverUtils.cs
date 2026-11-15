@@ -17,8 +17,8 @@ namespace FirefliesTwoO
                 .GetLevel(PawnCapacityDefOf.Manipulation);
             float normalizedMoveSpeedFactor = pawn
                 .GetStatValue(StatDefOf.MoveSpeed) / 4.6f;
-            float nimbleFactor = pawn.story.traits
-                .HasTrait(FFDefOf.Nimble) ? 1.2f : 0.75f;
+            float nimbleFactor = pawn.story?.traits?
+                .HasTrait(FFDefOf.Nimble) == true ? 1.2f : 0.75f;
             
             baseChance *= sightFactor;
             baseChance *= manipulationFactor;

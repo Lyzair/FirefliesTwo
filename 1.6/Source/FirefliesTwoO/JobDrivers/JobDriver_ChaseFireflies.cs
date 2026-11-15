@@ -13,6 +13,13 @@ namespace FirefliesTwoO
         private int _waitCounter = 0;
         private bool _waitingAtCell = false;
         private Mote _bugnetMote;
+        // The chase cells belong to this job, not to the map: kept on the map component they were
+        // shared by every chasing pawn (one pawn's finish action cleared another's), and as unsaved
+        // state they were null after a load - a finish action on a job that ended before the chase
+        // toil's initAction ran (a FailOn firing on arrival) threw a NullReferenceException, and a
+        // Multiplayer client that joined mid-chase skipped the RandomElement draw the host made.
+        private List<IntVec3> _chaseCells;
+        private bool _chaseStarted;
         
         private const TargetIndex DestCellInd = TargetIndex.A;
         private const int ChaseRadius = 6;
@@ -21,6 +28,19 @@ namespace FirefliesTwoO
         private const int WaitTicksAtCell = 60;
         
         public override string GetReport() => "FF_ChasingFireflies".Translate();
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            // Everything the tick action's Rand draws depend on, so a loaded game (and a
+            // Multiplayer client joining from the host's save) continues the chase exactly.
+            Scribe_Values.Look(ref _tickCounter, "ffTickCounter");
+            Scribe_Values.Look(ref _randomTickInterval, "ffRandomTickInterval");
+            Scribe_Values.Look(ref _waitCounter, "ffWaitCounter");
+            Scribe_Values.Look(ref _waitingAtCell, "ffWaitingAtCell");
+            Scribe_Values.Look(ref _chaseStarted, "ffChaseStarted");
+            Scribe_Collections.Look(ref _chaseCells, "ffChaseCells", LookMode.Value);
+        }
         
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
@@ -66,8 +86,13 @@ namespace FirefliesTwoO
             chaseFireflies.FailOn(() => !mapComp.ParticlesSpawned);
             chaseFireflies.AddFinishAction(() =>
             {
-                mapComp.ValidChaseCells.Clear();
-                FireflyCatchAttempt();
+                // Debug overlay only: clear it if it still shows this pawn's cells.
+                if (ReferenceEquals(mapComp.ValidChaseCells, _chaseCells))
+                    mapComp.ValidChaseCells = null;
+                // A job that ended before the chase began (roofed, not enjoyable outside, the
+                // fireflies gone on arrival) chased nothing.
+                if (_chaseStarted)
+                    FireflyCatchAttempt();
             });
             chaseFireflies.defaultCompleteMode = ToilCompleteMode.Delay;
             chaseFireflies.defaultDuration = job.def.joyDuration;
@@ -82,6 +107,8 @@ namespace FirefliesTwoO
             List<IntVec3> chaseCells = MapCellFinder
                 .TryGetValidEmissionCellsInRadius(
                     mapComp, pawn, centerCell, ChaseRadius);
+            _chaseCells = chaseCells;
+            _chaseStarted = true;
             mapComp.ValidChaseCells = chaseCells;
             
             if (chaseCells.NullOrEmpty())
@@ -92,8 +119,8 @@ namespace FirefliesTwoO
         
         private void ChaseFirefliesToilTickAction(MapComponent_NightlySpawning mapComp)
         {
-            float joyGainFactor = pawn.story.traits
-                .HasTrait(FFDefOf.NightOwl) ? 1.45f : 1f;
+            float joyGainFactor = pawn.story?.traits?
+                .HasTrait(FFDefOf.NightOwl) == true ? 1.45f : 1f;
             JoyUtility.JoyTickCheckEnd(pawn, 1,
                 JoyTickFullJoyAction.EndJob, joyGainFactor);
             
@@ -112,10 +139,10 @@ namespace FirefliesTwoO
             {
                 _tickCounter = 0;
                 _randomTickInterval = Rand.RangeInclusive(ChaseTicksMin, ChaseTicksMax);
-                if (mapComp.ValidChaseCells.NullOrEmpty()) 
+                if (_chaseCells.NullOrEmpty()) 
                     return;
                 
-                IntVec3 newChaseCell = mapComp.ValidChaseCells.RandomElement();
+                IntVec3 newChaseCell = _chaseCells.RandomElement();
                 if (pawn.Position != newChaseCell)
                 {
                     pawn.pather?.StartPath(newChaseCell, PathEndMode.OnCell);
@@ -164,7 +191,8 @@ namespace FirefliesTwoO
             }
             
             ThingDef fireflyDef = FFDefOf.FF_JarGlassA;
-            if (!caught || pawn.inventory.innerContainer.Contains(fireflyDef, 1)) 
+            if (!caught || pawn.inventory?.innerContainer == null
+                || pawn.inventory.innerContainer.Contains(fireflyDef, 1)) 
                 return;
             
             Thing firefly = ThingMaker.MakeThing(fireflyDef);
