@@ -8,15 +8,17 @@ namespace FirefliesTwoO
 {
     public static class StateHandler
     {
-        private static NightlySpawningExtension _ext;
-        private static Season _curSeason;
-
-        static StateHandler()
+        /// <summary>
+        /// Whether this client should draw the particles now: the map is on screen (not the world view) and
+        /// no gravship cutscene runs. Local view state - only ever used for rendering.
+        /// </summary>
+        public static bool IsVisible(Map map)
         {
-            _ext = Find.CurrentMap?.Biome?
-                .GetModExtension<NightlySpawningExtension>();
+            return map != null && map == Find.CurrentMap
+                && WorldRendererUtility.DrawingMap
+                && !WorldComponent_GravshipController.CutsceneInProgress;
         }
-        
+
         /// <summary>
         /// Determines if the system is currently active for a given <see cref="Map"/> based on weather, temperature, season, and sunlight conditions.
         /// </summary>
@@ -26,25 +28,31 @@ namespace FirefliesTwoO
         /// <returns>
         /// A boolean indicating whether the system is active for the provided map.
         /// </returns>
+        /// <remarks>
+        /// The result is simulation state: it decides
+        /// <see cref="MapComponent_NightlySpawning.ParticlesSpawned"/>, which gates the FF_SawFireflies memory
+        /// and the chase-fireflies joy job. It must therefore depend on the map alone, never on what this
+        /// client happens to be looking at - the camera (world view), <c>Find.CurrentMap</c> at first use, or
+        /// a cutscene. Whether the particles are drawn is decided separately, per frame, by the map component.
+        /// </remarks>
         public static bool IsActive(Map map, float currentSunGlow)
         {
-            if (map == null || _ext == null) return false;
+            NightlySpawningExtension ext = map?.Biome?.GetModExtension<NightlySpawningExtension>();
+            if (map == null || ext == null) return false;
             
             if (map.Biome.workerClass == typeof(BiomeWorker_Space)
                 || map.Biome == BiomeDefOf.Space) return false;
-            if (!WorldRendererUtility.DrawingMap || Find.CurrentMap != map) return false;
-            if (WorldComponent_GravshipController.CutsceneInProgress) return false;
             if (map.TileInfo.WaterCovered) return false;
             if (map.Biome.inVacuum) return false;
             if (map.IsPocketMap && !map.pocketTileInfo.OnSurface) return false;
             
-            _curSeason = GenLocalDate.Season(map);
-            if (!_ext.biomeAllowInWinter 
-                && (_curSeason is Season.Winter or Season.PermanentWinter)) 
+            Season curSeason = GenLocalDate.Season(map);
+            if (!ext.biomeAllowInWinter 
+                && (curSeason is Season.Winter or Season.PermanentWinter)) 
                 return false;
             
-            if (map.mapTemperature?.OutdoorTemp > _ext.biomeAllowedTempRange.max 
-                || map.mapTemperature?.OutdoorTemp < _ext.biomeAllowedTempRange.min) 
+            if (map.mapTemperature?.OutdoorTemp > ext.biomeAllowedTempRange.max 
+                || map.mapTemperature?.OutdoorTemp < ext.biomeAllowedTempRange.min) 
                 return false;
             
             if (currentSunGlow > FFDefOf.FF_Config.sunGlowThreshold)

@@ -24,6 +24,9 @@ namespace FirefliesTwoO
         private float _simulationSpeed;
         private int _mapID;
         private bool _allColumnsValidated;
+        private bool _visible;
+        private int _loadedColumn;
+        private List<IntVec3> _loadedCells;
         
         public List<IntVec3> ValidEmissionCells => _validEmissionCells;
         public List<IntVec3> ValidChaseCells { get; set; }
@@ -50,7 +53,9 @@ namespace FirefliesTwoO
         {
             base.MapComponentTick();
             
-            if (_particleSystem is null) return;
+            // Simulation: depends on the map only (see StateHandler.IsActive), never on whether this
+            // client managed to build a particle system or is looking at the map.
+            if (_meshManager is null) return;
             
             float currentSunGlow = GenCelestial.CurCelestialSunGlow(map);
             bool isActive = StateHandler.IsActive(map, currentSunGlow);
@@ -69,12 +74,30 @@ namespace FirefliesTwoO
             _allColumnsValidated = _meshManager.ValidateCells();
             
             if (!_allColumnsValidated) return;
-            _meshManager.ConstructMesh(_spawnAreaMesh);
+            OnValidationComplete();
+        }
+
+        private void OnValidationComplete()
+        {
             _validEmissionCells = _meshManager.FinalValidCells;
+            if (_particleSystem is null) return;
             
+            _meshManager.ConstructMesh(_spawnAreaMesh);
             ParticleSystem.ShapeModule shapeModule = _particleSystem.shape;
             shapeModule.mesh = _spawnAreaMesh;
             UpdateParticleSystemParameters();
+        }
+
+        public override void MapComponentUpdate()
+        {
+            base.MapComponentUpdate();
+            if (_particleSystem is null) return;
+            
+            // Rendering only: show the particles while the fireflies are out AND this client looks at the map
+            bool visible = _isSystemActive && StateHandler.IsVisible(map);
+            if (visible == _visible) return;
+            _visible = visible;
+            StateHandler.SetParticleSystemState(_particleSystem, visible);
         }
         
         public override void MapComponentDraw()
@@ -116,7 +139,21 @@ namespace FirefliesTwoO
             
             ColorManager.GetBaseColorGradient(_particleSystem);
             ColorManager.SetParticleAlpha(_particleSystem, ParticleAlpha);
-            StateHandler.RestoreParticleSystemState(_particleSystem, _isSystemActive, _simulationSpeed);
+            // Hidden until MapComponentUpdate finds the map on screen
+            StateHandler.RestoreParticleSystemState(_particleSystem, false, _simulationSpeed);
+            _visible = false;
+            
+            // Carry on with the saved validation pass instead of starting over (Multiplayer join/resync)
+            if (_loadedCells != null && ParticlesSpawned)
+            {
+                _meshManager.Restore(_loadedColumn, _loadedCells);
+                if (_meshManager.Complete)
+                {
+                    _allColumnsValidated = true;
+                    OnValidationComplete();
+                }
+            }
+            _loadedCells = null;
         }
         
         private bool CanAccessBiome()
@@ -148,14 +185,12 @@ namespace FirefliesTwoO
         
         private void ActivateParticleSystem()
         {
-            StateHandler.SetParticleSystemState(_particleSystem, true);
             ParticlesSpawned = true;
             _isSystemActive = true;
         }
 
         private void DeactivateParticleSystem()
         {
-            StateHandler.SetParticleSystemState(_particleSystem, false);
             ParticlesSpawned = false;
             _isSystemActive = false;
             _allColumnsValidated = false;
@@ -201,6 +236,23 @@ namespace FirefliesTwoO
             Scribe_Values.Look(ref ParticlesSpawned, "particlesSpawned", defaultValue: false);
             Scribe_Values.Look(ref _isSystemActive, "isSystemActive", defaultValue: false);
             Scribe_Values.Look(ref _simulationSpeed, "simulationSpeed", defaultValue: 1f);
+            
+            // The emission-cell validation pass is simulation state (it feeds the chase job), so a loaded game
+            // must resume it where the saver was, not restart it
+            int column = 0;
+            List<IntVec3> cells = null;
+            if (Scribe.mode == LoadSaveMode.Saving && _meshManager != null && ParticlesSpawned)
+            {
+                column = _meshManager.CurrentColumn;
+                cells = _meshManager.FinalValidCells;
+            }
+            Scribe_Values.Look(ref column, "validatedColumns", defaultValue: 0);
+            Scribe_Collections.Look(ref cells, "validatedCells", LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                _loadedColumn = column;
+                _loadedCells = cells;
+            }
         }
     }
 }

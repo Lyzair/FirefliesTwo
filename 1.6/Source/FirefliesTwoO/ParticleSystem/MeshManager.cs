@@ -16,6 +16,8 @@ namespace FirefliesTwoO
         private readonly List<IntVec3> _validCells;
 
         public List<IntVec3> FinalValidCells => _validCells;
+        public int CurrentColumn => _currentColumn;
+        public bool Complete => _currentColumn >= _totalColumns;
 
         public MeshManager(Map map, Func<Vector3, bool> isPositionValid)
         {
@@ -31,6 +33,18 @@ namespace FirefliesTwoO
         {
             _validCells.Clear();
             _currentColumn = 0;
+        }
+
+        /// <summary>
+        /// Continue from a saved validation pass. The pass draws cells and reads roofs/glow at the tick it runs,
+        /// so a game loaded from a save (a Multiplayer join or resync) must carry on with the saver's cells and
+        /// column rather than start over at column 0 - the cell list feeds the chase-fireflies job.
+        /// </summary>
+        public void Restore(int column, List<IntVec3> cells)
+        {
+            _validCells.Clear();
+            if (cells != null) _validCells.AddRange(cells);
+            _currentColumn = Mathf.Clamp(column, 0, _totalColumns);
         }
 
         public bool ValidateCells()
